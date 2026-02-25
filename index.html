@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persona Debate</title>
+
+  <!-- Config (safe to commit) -->
+  <script src="config.js"></script>
+  <!-- Secrets (gitignored) -->
+  <script src="config-keys.js"></script>
+
+  <style>
+    :root {
+      --color-bg: #020617;
+      --color-bg-elevated: #020617;
+      --color-surface: #020617;
+      --color-surface-soft: #020617;
+      --color-border-subtle: rgba(148, 163, 184, 0.3);
+      --color-card-bg: #020617;
+      --color-text: #e5e7eb;
+      --color-muted: #9ca3af;
+      --color-primary: #6366f1;
+      --color-primary-soft: rgba(99, 102, 241, 0.16);
+      --color-scroll-track: rgba(15, 23, 42, 0.9);
+      --shadow-soft: 0 22px 55px rgba(15, 23, 42, 0.9);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --persona-1: #6366f1;
+      --persona-2: #22c55e;
+      --persona-3: #f97316;
+      --persona-4: #ec4899;
+      --persona-5: #eab308;
+      --status-ready: #9ca3af;
+      --status-loading: #38bdf8;
+      --status-error: #fb7185;
+      --status-success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top, #1d2238 0, #020617 52%),
+        radial-gradient(circle at bottom, #020617 10%, #020617 70%);
+      color: var(--color-text);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+    }
+
+    .app-main {
+      background:
+        linear-gradient(
+          135deg,
+          rgba(148, 163, 184, 0.08),
+          transparent 40%
+        ),
+        radial-gradient(circle at top right, rgba(99, 102, 241, 0.25), transparent 55%),
+        radial-gradient(circle at bottom left, rgba(14, 116, 144, 0.2), transparent 55%);
+      border-radius: 28px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: var(--shadow-soft);
+      padding: 24px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 10% 0, rgba(248, 250, 252, 0.08), transparent 55%),
+        radial-gradient(circle at 90% 100%, rgba(56, 189, 248, 0.1), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+
+    .app-main-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      height: 100%;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .app-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-pill {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 160deg,
+        #6366f1,
+        #22c55e,
+        #f97316,
+        #ec4899,
+        #6366f1
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.9),
+        0 0 40px rgba(129, 140, 248, 0.9);
+      position: relative;
+    }
+
+    .logo-pill-inner {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, #f9fafb, #e5e7eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      font-size: 22px;
+      letter-spacing: 0.03em;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    h1 span.accent {
+      background: linear-gradient(to right, #e5e7eb, #a5b4fc);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--color-muted);
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--color-muted);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: radial-gradient(circle at 0 0, rgba(99, 102, 241, 0.25), transparent 55%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.28);
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr);
+      gap: 16px;
+      height: 100%;
+      min-height: 420px;
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(22px);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .pill-label {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      color: var(--color-muted);
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .pill-label-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.9);
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--color-text);
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    textarea::placeholder {
+      color: rgba(148, 163, 184, 0.75);
+    }
+
+    input::placeholder {
+      color: rgba(148, 163, 184, 0.7);
+    }
+
+    textarea:focus,
+    input[type="text"]:focus {
+      border-color: var(--color-primary);
+      box-shadow:
+        0 0 0 1px rgba(129, 140, 248, 0.8),
+        0 0 32px rgba(79, 70, 229, 0.65);
+      background: radial-gradient(circle at top, #020617, #020617 70%);
+    }
+
+    .product-idea-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--color-muted);
+    }
+
+    .product-idea {
+      min-height: 88px;
+      max-height: 280px;
+      resize: none;
+      overflow-y: auto;
+      transition: height 0.15s ease-out;
+    }
+
+    .personas-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .persona-card {
+      border-radius: var(--radius-md);
+      background: linear-gradient(
+        135deg,
+        rgba(15, 23, 42, 0.95),
+        rgba(15, 23, 42, 0.98)
+      );
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      padding: 8px 10px 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .persona-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px auto -1px 0;
+      width: 3px;
+      border-radius: 999px;
+      background: var(--persona-1);
+    }
+
+    .persona-card.persona-1::before { background: var(--persona-1); }
+    .persona-card.persona-2::before { background: var(--persona-2); }
+    .persona-card.persona-3::before { background: var(--persona-3); }
+    .persona-card.persona-4::before { background: var(--persona-4); }
+    .persona-card.persona-5::before { background: var(--persona-5); }
+
+    .persona-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .persona-name-input {
+      font-size: 13px;
+      font-weight: 500;
+      padding-block: 6px;
+    }
+
+    .persona-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(148, 163, 184, 0.9);
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .persona-perspective {
+      font-size: 12px;
+      min-height: 52px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #statusDetails {
+      flex-basis: 100%;
+    }
+    .retry-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      background: rgba(248, 113, 113, 0.15);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .retry-btn:hover {
+      background: rgba(248, 113, 113, 0.25);
+      border-color: rgba(248, 113, 113, 0.7);
+    }
+    .status-details-block {
+      width: 100%;
+      margin-top: 4px;
+    }
+    .status-details-block details {
+      font-size: 11px;
+      color: var(--color-muted);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .status-details-block summary {
+      cursor: pointer;
+      padding: 6px 8px;
+      list-style: none;
+    }
+    .status-details-block summary::-webkit-details-marker {
+      display: none;
+    }
+    .status-details-content {
+      padding: 6px 8px;
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .char-count.char-count-warn {
+      color: var(--status-error);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    #generateBtn {
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      background: radial-gradient(circle at 0 0, #a5b4fc, #6366f1);
+      color: #020617;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow:
+        0 12px 30px rgba(79, 70, 229, 0.85),
+        0 0 0 1px rgba(15, 23, 42, 1);
+      border: 1px solid rgba(15, 23, 42, 0.85);
+      transition:
+        transform 0.1s ease,
+        box-shadow 0.1s ease,
+        filter 0.12s ease;
+    }
+
+    #generateBtn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow:
+        0 16px 40px rgba(79, 70, 229, 0.95),
+        0 0 0 1px rgba(15, 23, 42, 1);
+    }
+
+    #generateBtn:active {
+      transform: translateY(0);
+      box-shadow:
+        0 8px 18px rgba(79, 70, 229, 0.75),
+        0 0 0 1px rgba(15, 23, 42, 1);
+    }
+    #generateBtn:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+    #generateBtn.is-loading:disabled {
+      cursor: wait;
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: var(--status-ready);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .status-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--status-ready);
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.18);
+    }
+
+    .status-ready {
+      color: var(--status-ready);
+    }
+
+    .status-ready .status-pill-dot {
+      background: var(--status-ready);
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.18);
+    }
+
+    .status-loading {
+      color: var(--status-loading);
+    }
+
+    .status-loading .status-pill-dot {
+      background: var(--status-loading);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    .status-error {
+      color: var(--status-error);
+    }
+
+    .status-error .status-pill-dot {
+      background: var(--status-error);
+      box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25);
+    }
+
+    .status-success {
+      color: var(--status-success);
+    }
+
+    .status-success .status-pill-dot {
+      background: var(--status-success);
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
+    }
+
+    .conversation-stream {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at top, rgba(30, 64, 175, 0.18), transparent 65%),
+        radial-gradient(circle at bottom, rgba(15, 118, 110, 0.22), transparent 75%),
+        rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      min-height: 150px;
+      overflow: hidden;
+    }
+
+    .conversation-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .summary-panel {
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 1px dashed rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 8px 10px;
+      min-height: 70px;
+      font-size: 13px;
+      color: var(--color-muted);
+    }
+
+    .conversation-placeholder {
+      font-size: 13px;
+      color: var(--color-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      text-align: center;
+      padding-inline: 6px;
+    }
+
+    .persona-bubble {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+
+    .bubble-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #020617;
+      background: var(--persona-1);
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.95);
+    }
+
+    .bubble-avatar.persona-1 { background: var(--persona-1); }
+    .bubble-avatar.persona-2 { background: var(--persona-2); }
+    .bubble-avatar.persona-3 { background: var(--persona-3); }
+    .bubble-avatar.persona-4 { background: var(--persona-4); }
+    .bubble-avatar.persona-5 { background: var(--persona-5); }
+
+    .bubble-body {
+      border-radius: 14px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.9);
+      position: relative;
+    }
+
+    .bubble-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .bubble-name {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .bubble-tag {
+      font-size: 10px;
+      border-radius: 999px;
+      padding: 2px 7px;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--color-muted);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+    }
+
+    .bubble-text {
+      font-size: 13px;
+      color: #e5e7eb;
+    }
+
+    .history-container {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 22px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 14px 14px 12px;
+      box-shadow:
+        0 18px 40px rgba(15, 23, 42, 0.95),
+        0 0 0 1px rgba(15, 23, 42, 1);
+      backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 100%;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .history-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .history-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .history-clear-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--color-muted);
+      background: rgba(15, 23, 42, 0.95);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .history-clear-btn:hover {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(248, 113, 113, 0.75);
+      color: #fecaca;
+    }
+    .history-reset-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--color-muted);
+      background: rgba(15, 23, 42, 0.95);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .history-reset-btn:hover {
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde047;
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      padding: 7px 9px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-item-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .history-item-title {
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+
+    .history-item-meta {
+      font-size: 11px;
+      color: var(--color-muted);
+    }
+
+    .history-details {
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.96);
+    }
+
+    .history-details > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--color-muted);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .history-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .history-details-icon {
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    .history-details-body {
+      padding: 8px 10px 6px;
+    }
+
+    .scroll-thin {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.8) var(--color-scroll-track);
+    }
+
+    .scroll-thin::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .scroll-thin::-webkit-scrollbar-track {
+      background: var(--color-scroll-track);
+      border-radius: 999px;
+    }
+
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.85);
+      border-radius: 999px;
+    }
+
+    /* Loading pulse */
+    @keyframes status-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .status-loading.status-text {
+      animation: status-pulse 1.5s ease-in-out infinite;
+    }
+
+    /* Spinner next to status */
+    .status-spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(56, 189, 248, 0.3);
+      border-top-color: var(--status-loading);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .status-loading .status-spinner {
+      display: block;
+    }
+    .status-loading .status-pill-dot {
+      display: none;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Conversation bubble fade-in (stagger set via inline style in JS) */
+    .persona-bubble {
+      animation: bubble-fade-in 0.4s ease-out backwards;
+    }
+    @keyframes bubble-fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* History item hover */
+    .history-item.clickable {
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .history-item.clickable:hover {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.4);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.6);
+    }
+
+    /* New badge on latest history item */
+    .history-item-new-badge {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+      background: rgba(99, 102, 241, 0.2);
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+      display: inline-block;
+    }
+
+    /* Generate button loading state */
+    .btn-spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(15, 23, 42, 0.4);
+      border-top-color: #020617;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    #generateBtn.is-loading .btn-spinner {
+      display: block;
+    }
+    #generateBtn.is-loading .btn-icon {
+      display: none;
+    }
+    #generateBtn.is-loading .btn-label {
+      display: none;
+    }
+    #generateBtn .btn-label-loading {
+      display: none;
+    }
+    #generateBtn.is-loading .btn-label-loading {
+      display: inline;
+    }
+
+    /* Card transitions and depth */
+    .panel {
+      transition: box-shadow 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(148, 163, 184, 0.12);
+    }
+    .panel:hover {
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(148, 163, 184, 0.18);
+    }
+    .persona-card {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .persona-card:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    /* History sidebar collapsible */
+    .app-shell {
+      transition: grid-template-columns 0.3s ease;
+    }
+    .app-shell.history-collapsed {
+      grid-template-columns: minmax(0, 1fr) 0fr;
+    }
+    .app-shell.history-collapsed aside {
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+      transition: opacity 0.25s ease, min-width 0.3s ease;
+    }
+    .history-toggle-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--color-muted);
+      background: rgba(15, 23, 42, 0.95);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .history-toggle-btn:hover {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--color-text);
+    }
+    .history-toggle-fab {
+      display: none;
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.98);
+      color: var(--color-muted);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      z-index: 100;
+    }
+    .app-shell.history-collapsed .history-toggle-fab {
+      display: flex;
+    }
+    @media (max-width: 900px) {
+      .history-toggle-fab { display: none !important; }
+    }
+    .history-toggle-fab:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Character count */
+    .product-idea-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 4px;
+    }
+    .char-count {
+      font-size: 11px;
+      color: var(--color-muted);
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 18px 12px;
+      }
+
+      .app-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .history-container {
+        order: -1;
+      }
+
+      .main-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .personas-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-right {
+        align-items: flex-start;
+      }
+
+      .controls-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="app-main">
+      <div class="app-main-inner">
+        <header class="header">
+          <div class="header-left">
+            <div class="app-title-row">
+              <div class="logo-pill">
+                <div class="logo-pill-inner">PD</div>
+              </div>
+              <div>
+                <h1>
+                  <span class="accent">Persona</span> Debate
+                </h1>
+              </div>
+            </div>
+            <p class="subtitle">Stress-test your product ideas</p>
+          </div>
+          <div class="header-right">
+            <div class="badge">
+              <span class="badge-dot"></span>
+              <span>Powered by multi‑persona AI</span>
+            </div>
+            <span>Config: <code>config.js</code> + <code>config-keys.js</code></span>
+          </div>
+        </header>
+
+        <section class="main-layout">
+          <section class="panel" aria-label="Input section">
+            <div class="panel-header">
+              <h2 class="panel-title">Input</h2>
+              <span class="pill-label">
+                <span class="pill-label-dot"></span>
+                <span>Define idea &amp; personas</span>
+              </span>
+            </div>
+
+            <div class="product-idea-group">
+              <div class="field-label-row">
+                <label for="productIdea" class="field-label">Product idea</label>
+                <span class="field-hint">Describe what you’re building and why it matters.</span>
+              </div>
+              <textarea
+                id="productIdea"
+                class="product-idea"
+                placeholder="Describe your product idea..."
+                rows="4"
+              ></textarea>
+              <div class="product-idea-footer">
+                <span id="productIdeaCharCount" class="char-count" aria-live="polite">0 characters</span>
+              </div>
+            </div>
+
+            <div class="product-idea-group">
+              <div class="field-label-row">
+                <span class="field-label">Personas</span>
+                <span class="field-hint">Tune perspectives to surface different risks.</span>
+              </div>
+
+              <div class="personas-grid">
+                <article class="persona-card persona-1">
+                  <div class="persona-header">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="Skeptical Engineer"
+                    />
+                    <span class="persona-tag">Technical risk</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="What would a skeptical engineer worry about?"
+                  ></textarea>
+                </article>
+
+                <article class="persona-card persona-2">
+                  <div class="persona-header">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="Budget-Conscious Buyer"
+                    />
+                    <span class="persona-tag">ROI &amp; cost</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="What would a budget-conscious buyer push back on?"
+                  ></textarea>
+                </article>
+
+                <article class="persona-card persona-3">
+                  <div class="persona-header">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="Power User"
+                    />
+                    <span class="persona-tag">Depth &amp; control</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="What advanced expectations would a power user have?"
+                  ></textarea>
+                </article>
+
+                <article class="persona-card persona-4">
+                  <div class="persona-header">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="First-Time User"
+                    />
+                    <span class="persona-tag">Onboarding</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="What might confuse a first-time user?"
+                  ></textarea>
+                </article>
+
+                <article class="persona-card persona-5">
+                  <div class="persona-header">
+                    <input
+                      type="text"
+                      class="persona-name-input"
+                      value="Executive Sponsor"
+                    />
+                    <span class="persona-tag">Strategy</span>
+                  </div>
+                  <textarea
+                    class="persona-perspective"
+                    placeholder="What would an executive sponsor need to see?"
+                  ></textarea>
+                </article>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <div class="actions">
+                <button id="generateBtn" type="button">
+                  <span class="btn-spinner" aria-hidden="true"></span>
+                  <span class="btn-label">Generate Debate</span>
+                  <span class="btn-label-loading">Generating...</span>
+                  <span class="btn-icon" aria-hidden="true">↻</span>
+                </button>
+              </div>
+              <div class="status-row">
+                <div id="status" class="status-text status-ready" aria-live="polite">
+                  <span class="status-spinner" aria-hidden="true"></span>
+                  <span class="status-pill-dot"></span>
+                  <span class="status-label">Ready</span>
+                </div>
+                <button id="retryBtn" type="button" class="retry-btn" style="display: none;">
+                  Retry
+                </button>
+              </div>
+              <div id="statusDetails" class="status-details-block" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Output section">
+            <div class="panel-header">
+              <h2 class="panel-title">Output</h2>
+              <span class="pill-label">
+                <span class="pill-label-dot"></span>
+                <span>Debate &amp; summary</span>
+              </span>
+            </div>
+
+            <div class="conversation-stream">
+              <div id="conversation" class="conversation-scroll scroll-thin">
+                <div class="conversation-placeholder">
+                  Persona debate responses will appear here once generated.
+                </div>
+              </div>
+            </div>
+
+            <div id="summary" class="summary-panel">
+              Summary of key risks and opportunities will appear here.
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <aside aria-label="History sidebar">
+      <div class="history-container">
+        <div class="history-header">
+          <h2 class="history-title">History</h2>
+          <div class="history-header-actions">
+            <button id="historyToggleBtn" class="history-toggle-btn" type="button" title="Hide sidebar">
+              <span class="toggle-icon">◀</span>
+            </button>
+            <button id="clearHistoryBtn" class="history-clear-btn" type="button">
+              Clear
+            </button>
+            <button id="resetAppBtn" class="history-reset-btn" type="button" title="Clear all data and reload">
+              Reset App
+            </button>
+          </div>
+        </div>
+        <details id="history" class="history-details" open>
+          <summary>
+            <span>Saved debates</span>
+            <span class="history-details-icon">▾</span>
+          </summary>
+          <div class="history-details-body">
+            <ul id="historyList" class="history-list scroll-thin">
+              <li class="history-item">
+                <div class="history-item-title">No saved debates yet</div>
+                <div class="history-item-meta">Run a debate to start building history.</div>
+              </li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </aside>
+    <button id="historyToggleFab" class="history-toggle-fab" type="button" title="Show history" aria-label="Show history sidebar">
+      <span>▶</span>
+    </button>
+  </div>
+
+  <script>
+    function setLoading(isLoading) {
+      var generateBtn = document.getElementById('generateBtn');
+      var statusEl = document.getElementById('status');
+      var statusSpinner = statusEl && statusEl.querySelector('.status-spinner');
+      var productIdea = document.getElementById('productIdea');
+      var personaCards = document.querySelectorAll('.persona-card');
+      var inputs = document.querySelectorAll('.persona-name-input, .persona-perspective');
+
+      if (isLoading) {
+        hideRetry();
+        clearErrorDetails();
+      }
+      if (generateBtn) {
+        generateBtn.disabled = isLoading;
+        generateBtn.classList.toggle('is-loading', isLoading);
+      }
+      if (statusSpinner) {
+        statusSpinner.style.display = isLoading ? 'block' : 'none';
+      }
+      if (productIdea) {
+        productIdea.disabled = isLoading;
+      }
+      if (inputs && inputs.length) {
+        inputs.forEach(function (el) {
+          el.disabled = isLoading;
+        });
+      }
+    }
+
+    function updateStatus(message, type) {
+      var statusEl = document.getElementById('status');
+      if (!statusEl) return;
+
+      statusEl.classList.remove(
+        'status-ready',
+        'status-loading',
+        'status-error',
+        'status-success'
+      );
+
+      var validType = ['ready', 'loading', 'error', 'success'].includes(type)
+        ? type
+        : 'ready';
+      var className = 'status-' + validType;
+      statusEl.classList.add(className);
+
+      var labelEl = statusEl.querySelector('.status-label');
+      if (labelEl) {
+        labelEl.textContent = message;
+      } else {
+        statusEl.textContent = message;
+      }
+
+      if (validType === 'success' || validType === 'ready') {
+        hideRetry();
+        clearErrorDetails();
+      }
+    }
+
+    function showRetry() {
+      var btn = document.getElementById('retryBtn');
+      if (btn) btn.style.display = '';
+    }
+
+    function hideRetry() {
+      var btn = document.getElementById('retryBtn');
+      if (btn) btn.style.display = 'none';
+    }
+
+    function showError(message, details) {
+      updateStatus(message, 'error');
+      var detailsEl = document.getElementById('statusDetails');
+      if (detailsEl) {
+        detailsEl.innerHTML = '';
+        if (details !== undefined && details !== null && details !== '') {
+          var detailsStr = typeof details === 'string' ? details : JSON.stringify(details, null, 2);
+          var detailsMarkup = document.createElement('details');
+          detailsMarkup.innerHTML =
+            '<summary>Show details</summary><div class="status-details-content"></div>';
+          var content = detailsMarkup.querySelector('.status-details-content');
+          content.textContent = detailsStr;
+          detailsEl.appendChild(detailsMarkup);
+        }
+      }
+      var timestamp = new Date().toISOString();
+      console.error('[showError] ' + timestamp + ' – ' + message, {
+        context: 'persona-debate',
+        message: message,
+        details: details
+      });
+      showRetry();
+    }
+
+    function clearErrorDetails() {
+      var detailsEl = document.getElementById('statusDetails');
+      if (detailsEl) detailsEl.innerHTML = '';
+    }
+
+    function displayDebate(data) {
+      var conversationEl = document.getElementById('conversation');
+      var summaryEl = document.getElementById('summary');
+
+      if (!conversationEl || !summaryEl) {
+        console.warn('[displayDebate] Missing conversation or summary containers.');
+        return;
+      }
+
+      console.log('[displayDebate] Rendering debate payload', data);
+
+      // Clear conversation
+      conversationEl.innerHTML = '';
+
+      var messages = Array.isArray(data && data.messages) ? data.messages : [];
+
+      if (messages.length === 0) {
+        var placeholder = document.createElement('div');
+        placeholder.className = 'conversation-placeholder';
+        placeholder.textContent =
+          'No messages were returned from the debate. Check the API response.';
+        conversationEl.appendChild(placeholder);
+      } else {
+        var personaPalette = ['persona-1', 'persona-2', 'persona-3', 'persona-4', 'persona-5'];
+        var personaClassMap = {};
+        var personaClassIndex = 0;
+
+        messages.forEach(function (msg, index) {
+          var personaName = (msg && msg.persona) || 'Persona';
+          var messageText = (msg && msg.message) || '';
+          var key = personaName;
+
+          if (!personaClassMap[key]) {
+            personaClassMap[key] =
+              personaPalette[personaClassIndex % personaPalette.length];
+            personaClassIndex += 1;
+          }
+
+          var personaClass = personaClassMap[key];
+
+          var bubble = document.createElement('div');
+          bubble.className = 'persona-bubble';
+          bubble.style.animationDelay = (index * 0.06) + 's';
+
+          var avatar = document.createElement('div');
+          avatar.className = 'bubble-avatar ' + personaClass;
+          avatar.textContent = (personaName || '?').charAt(0).toUpperCase() || '?';
+
+          var body = document.createElement('div');
+          body.className = 'bubble-body';
+
+          var header = document.createElement('div');
+          header.className = 'bubble-header';
+
+          var nameEl = document.createElement('div');
+          nameEl.className = 'bubble-name';
+          nameEl.textContent = personaName;
+
+          var tagEl = document.createElement('div');
+          tagEl.className = 'bubble-tag';
+          tagEl.textContent = 'Turn ' + (index + 1);
+
+          header.appendChild(nameEl);
+          header.appendChild(tagEl);
+
+          var textEl = document.createElement('div');
+          textEl.className = 'bubble-text';
+          textEl.textContent = messageText;
+
+          body.appendChild(header);
+          body.appendChild(textEl);
+
+          bubble.appendChild(avatar);
+          bubble.appendChild(body);
+
+          conversationEl.appendChild(bubble);
+        });
+      }
+
+      // Render summary
+      summaryEl.innerHTML = '';
+
+      var summary = (data && data.summary) || {};
+      var tensions = Array.isArray(summary.tensions) ? summary.tensions : [];
+      var objections = Array.isArray(summary.objections) ? summary.objections : [];
+      var insights = Array.isArray(summary.insights) ? summary.insights : [];
+
+      var sections = [
+        { title: 'Key tensions', items: tensions },
+        { title: 'Strongest objections', items: objections },
+        { title: 'Potential insights', items: insights }
+      ];
+
+      sections.forEach(function (section) {
+        if (!section.items.length) return;
+
+        var sectionEl = document.createElement('div');
+        sectionEl.style.marginBottom = '6px';
+
+        var heading = document.createElement('div');
+        heading.style.fontSize = '12px';
+        heading.style.fontWeight = '600';
+        heading.style.marginBottom = '2px';
+        heading.textContent = section.title;
+
+        var list = document.createElement('ul');
+        list.style.margin = '0';
+        list.style.paddingLeft = '16px';
+        list.style.fontSize = '13px';
+
+        section.items.forEach(function (item) {
+          var li = document.createElement('li');
+          li.textContent = item;
+          list.appendChild(li);
+        });
+
+        sectionEl.appendChild(heading);
+        sectionEl.appendChild(list);
+        summaryEl.appendChild(sectionEl);
+      });
+
+      if (!summaryEl.innerHTML.trim()) {
+        summaryEl.textContent =
+          'The model did not return a structured summary. Check the API response format.';
+      }
+    }
+
+    function loadDebates() {
+      try {
+        var raw = window.localStorage.getItem('personaDebates');
+        if (!raw) {
+          return [];
+        }
+
+        var parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+          console.warn('[loadDebates] Stored value is not an array. Resetting.', {
+            parsed: parsed
+          });
+          return [];
+        }
+
+        return parsed;
+      } catch (err) {
+        console.error('[loadDebates] Failed to load debates from localStorage – starting fresh.', {
+          error: err
+        });
+        return [];
+      }
+    }
+
+    function saveDebate(productIdea, personas, debateData) {
+      var debate = {
+        id: Date.now(),
+        timestamp: new Date().toISOString(),
+        productIdea: productIdea,
+        personas: personas,
+        debateData: debateData
+      };
+
+      try {
+        var existing = loadDebates();
+        console.log('[saveDebate] Existing debates loaded', existing);
+
+        existing.unshift(debate);
+
+        var maxRuns =
+          (window.CONFIG && window.CONFIG.MAX_SAVED_RUNS) ||
+          (typeof CONFIG !== 'undefined' && CONFIG.MAX_SAVED_RUNS) ||
+          20;
+
+        if (existing.length > maxRuns) {
+          existing = existing.slice(0, maxRuns);
+        }
+
+        window.localStorage.setItem('personaDebates', JSON.stringify(existing));
+        console.log('[saveDebate] Debate saved to localStorage', {
+          debate: debate,
+          total: existing.length
+        });
+      } catch (err) {
+        console.error('[saveDebate] Failed to save debate to localStorage.', {
+          error: err,
+          productIdea: productIdea,
+          personas: personas,
+          debateData: debateData
+        });
+        updateStatus('Debate shown but could not save to history', 'error');
+        setTimeout(function () {
+          updateStatus('Debate generated!', 'success');
+        }, 2500);
+      }
+
+      refreshHistory();
+    }
+
+    function refreshHistory() {
+      var listEl = document.getElementById('historyList');
+      if (!listEl) {
+        console.warn('[refreshHistory] historyList element not found.');
+        return;
+      }
+
+      listEl.innerHTML = '';
+
+      var debates = loadDebates();
+      console.log('[refreshHistory] Rendering debates into history sidebar.', {
+        count: debates.length
+      });
+
+      if (!debates.length) {
+        var emptyItem = document.createElement('li');
+        emptyItem.className = 'history-item';
+
+        var emptyTitle = document.createElement('div');
+        emptyTitle.className = 'history-item-title';
+        emptyTitle.textContent = 'No saved debates yet';
+
+        var emptyMeta = document.createElement('div');
+        emptyMeta.className = 'history-item-meta';
+        emptyMeta.textContent = 'Run a debate to start building history.';
+
+        emptyItem.appendChild(emptyTitle);
+        emptyItem.appendChild(emptyMeta);
+        listEl.appendChild(emptyItem);
+        return;
+      }
+
+      debates.forEach(function (debate, idx) {
+        var item = document.createElement('li');
+        item.className = 'history-item clickable';
+
+        var titleWrap = document.createElement('div');
+        titleWrap.className = 'history-item-title-wrap';
+        var title = document.createElement('div');
+        title.className = 'history-item-title';
+        var idea = debate.productIdea || '';
+        var truncated =
+          idea.length > 50 ? idea.slice(0, 50).trimEnd() + '…' : idea;
+        title.textContent = truncated || '(Untitled idea)';
+        titleWrap.appendChild(title);
+        if (idx === 0) {
+          var newBadge = document.createElement('span');
+          newBadge.className = 'history-item-new-badge';
+          newBadge.textContent = 'New';
+          titleWrap.appendChild(newBadge);
+        }
+        item.appendChild(titleWrap);
+
+        var meta = document.createElement('div');
+        meta.className = 'history-item-meta';
+        var date = debate.timestamp
+          ? new Date(debate.timestamp)
+          : new Date(debate.id || Date.now());
+        meta.textContent = date.toLocaleString();
+
+        item.appendChild(meta);
+
+        item.addEventListener('click', function () {
+          loadSavedDebate(debate);
+        });
+
+        listEl.appendChild(item);
+      });
+    }
+
+    function loadSavedDebate(debate) {
+      if (!debate) {
+        console.warn('[loadSavedDebate] No debate provided.');
+        return;
+      }
+
+      var ideaEl = document.getElementById('productIdea');
+      var personaCards = document.querySelectorAll('.persona-card');
+
+      if (!ideaEl || !personaCards.length) {
+        console.error('[loadSavedDebate] Missing UI elements.', {
+          hasIdeaEl: !!ideaEl,
+          personaCount: personaCards.length
+        });
+        updateStatus('Internal error - missing UI elements', 'error');
+        return;
+      }
+
+      ideaEl.value = debate.productIdea || '';
+
+      var personas = Array.isArray(debate.personas) ? debate.personas : [];
+
+      personaCards.forEach(function (card, idx) {
+        var persona = personas[idx] || {};
+        var nameInput = card.querySelector('.persona-name-input');
+        var perspectiveInput = card.querySelector('.persona-perspective');
+
+        if (nameInput) {
+          nameInput.value = persona.name || '';
+        }
+        if (perspectiveInput) {
+          perspectiveInput.value = persona.perspective || '';
+        }
+      });
+
+      if (debate.debateData) {
+        displayDebate(debate.debateData);
+      }
+
+      updateStatus('Loaded saved debate', 'success');
+    }
+
+    async function generateDebate() {
+      var ideaEl = document.getElementById('productIdea');
+      var generateBtn = document.getElementById('generateBtn');
+      var personaCards = document.querySelectorAll('.persona-card');
+
+      if (!ideaEl || !generateBtn || !personaCards.length) {
+        console.error('[generateDebate] Missing required DOM elements.', {
+          hasIdeaEl: !!ideaEl,
+          hasGenerateBtn: !!generateBtn,
+          personaCount: personaCards.length
+        });
+        updateStatus('Internal error - missing UI elements', 'error');
+        return;
+      }
+
+      var rawIdea = (ideaEl.value || '').trim();
+      if (!rawIdea) {
+        updateStatus('Please describe your product idea before generating.', 'error');
+        return;
+      }
+      var maxChars = 5000;
+      var productIdea = rawIdea.length > maxChars ? rawIdea.slice(0, maxChars) : rawIdea;
+      if (rawIdea.length > maxChars) {
+        ideaEl.value = productIdea;
+        updateProductIdeaCharCount();
+        autoResizeProductIdea();
+        updateStatus('Product idea truncated to ' + maxChars + ' characters.', 'ready');
+      }
+
+      var personas = [];
+      var missingName = false;
+
+      personaCards.forEach(function (card) {
+        var nameInput = card.querySelector('.persona-name-input');
+        var perspectiveInput = card.querySelector('.persona-perspective');
+        var name = nameInput && nameInput.value ? nameInput.value.trim() : '';
+        var perspective =
+          perspectiveInput && perspectiveInput.value
+            ? perspectiveInput.value.trim()
+            : '';
+
+        if (!name) {
+          missingName = true;
+        }
+
+        personas.push({
+          name: name,
+          perspective: perspective
+        });
+      });
+
+      if (missingName) {
+        updateStatus('Please fill in all persona names before generating.', 'error');
+        return;
+      }
+
+      if (!window.CONFIG || !window.CONFIG_KEYS) {
+        console.error('[generateDebate] CONFIG or CONFIG_KEYS not available.', {
+          hasCONFIG: !!window.CONFIG,
+          hasCONFIG_KEYS: !!window.CONFIG_KEYS
+        });
+        updateStatus('Configuration error - check config files.', 'error');
+        return;
+      }
+
+      var endpoint = window.CONFIG.OPENAI_ENDPOINT;
+      var model = window.CONFIG.OPENAI_MODEL;
+      var apiKey = window.CONFIG_KEYS.OPENAI_API_KEY;
+
+      if (!apiKey) {
+        console.error('[generateDebate] Missing OPENAI_API_KEY in CONFIG_KEYS.');
+        updateStatus('Missing OpenAI API key. Update config-keys.js.', 'error');
+        return;
+      }
+
+      setLoading(true);
+      updateStatus('Generating debate...', 'loading');
+
+      var promptPayload = {
+        productIdea: productIdea,
+        personas: personas
+      };
+
+      var prompt =
+        'You are orchestrating a debate between five personas about a product idea.\n\n' +
+        'Product idea:\n' +
+        productIdea +
+        '\n\n' +
+        'Personas (with their perspectives):\n' +
+        JSON.stringify(personas, null, 2) +
+        '\n\n' +
+        'Instructions:\n' +
+        '- Generate a realistic 8-10 message debate among the five personas about the product idea.\n' +
+        '- Each persona should argue from their defined perspective.\n' +
+        '- Include genuine disagreements, pushback, and clearly distinct viewpoints.\n' +
+        '- End with a synthesis of key tensions, strongest objections, and potential insights.\n\n' +
+        'Output format:\n' +
+        'Return ONLY a single JSON object with this exact structure and no extra commentary:\n' +
+        '{\n' +
+        '  "messages": [\n' +
+        '    { "persona": "string", "message": "string" }\n' +
+        '  ],\n' +
+        '  "summary": {\n' +
+        '    "tensions": ["string"],\n' +
+        '    "objections": ["string"],\n' +
+        '    "insights": ["string"]\n' +
+        '  }\n' +
+        '}';
+
+      var requestBody = {
+        model: model,
+        input: prompt
+      };
+
+      console.log('[generateDebate] Sending request to OpenAI.', {
+        endpoint: endpoint,
+        model: model,
+        payloadPreview: promptPayload,
+        body: requestBody,
+        hasApiKey: !!apiKey
+      });
+
+      try {
+        var response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + apiKey
+          },
+          body: JSON.stringify(requestBody)
+        });
+
+        console.log('[generateDebate] Received response metadata', {
+          ok: response.ok,
+          status: response.status,
+          statusText: response.statusText
+        });
+
+        var rawText = await response.text();
+        console.log('[generateDebate] Raw response text', rawText);
+
+        if (!response.ok) {
+          var status = response.status;
+          var userMessage;
+          if (status === 401) {
+            userMessage = 'Invalid API key - check your config-keys.js file';
+          } else if (status === 429) {
+            userMessage = 'Rate limited - wait a minute and try again';
+          } else if (status >= 500) {
+            userMessage = 'OpenAI service error - try again in a few minutes';
+          } else {
+            userMessage = 'API error: ' + status + ' ' + response.statusText;
+          }
+          var errorDetails = rawText;
+          try {
+            var errorJson = JSON.parse(rawText);
+            if (errorJson && errorJson.error && errorJson.error.message) {
+              errorDetails = errorJson.error.message + (rawText.length > 200 ? '\n\nRaw: ' + rawText : '');
+            }
+          } catch (parseError) {
+            // keep errorDetails as rawText
+          }
+          showError(userMessage, errorDetails);
+          return;
+        }
+
+        var data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          showError('Unexpected response format', rawText);
+          return;
+        }
+
+        console.log('[generateDebate] Parsed response JSON', data);
+
+        var messages = Array.isArray(data.messages) ? data.messages : [];
+        var summary = data && typeof data.summary === 'object' ? data.summary : {};
+        var hasMessages = messages.length > 0;
+        var hasSummary = summary && (Array.isArray(summary.tensions) || Array.isArray(summary.objections) || Array.isArray(summary.insights));
+
+        if (!hasMessages && !hasSummary) {
+          var alt = data.output || data.data || data.result || data.response;
+          if (alt && (Array.isArray(alt.messages) || (alt && typeof alt.summary === 'object'))) {
+            messages = Array.isArray(alt.messages) ? alt.messages : messages;
+            summary = alt.summary || summary;
+            hasMessages = messages.length > 0;
+            hasSummary = summary && (Array.isArray(summary.tensions) || Array.isArray(summary.objections) || Array.isArray(summary.insights));
+          }
+        }
+        if (!hasMessages && !hasSummary) {
+          showError('Unexpected response format', rawText);
+          return;
+        }
+
+        var normalized = { messages: messages, summary: summary || {} };
+        displayDebate(normalized);
+        saveDebate(productIdea, personas, normalized);
+        if (!Array.isArray(data.messages) || !data.summary || typeof data.summary !== 'object') {
+          updateStatus('Partial response shown – some data may be missing', 'error');
+        } else {
+          updateStatus('Debate generated!', 'success');
+        }
+      } catch (err) {
+        var isNetwork = err && (err.name === 'TypeError' || err.message === 'Failed to fetch' || (err.message && err.message.indexOf('network') !== -1));
+        showError(
+          isNetwork ? 'Network error - check your internet connection' : 'An unexpected error occurred',
+          err && (err.message || String(err))
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function updateProductIdeaCharCount() {
+      var el = document.getElementById('productIdea');
+      var countEl = document.getElementById('productIdeaCharCount');
+      if (!el || !countEl) return;
+      var len = (el.value || '').length;
+      countEl.textContent = len === 1 ? '1 character' : len + ' characters';
+      var maxChars = 5000;
+      countEl.classList.toggle('char-count-warn', len > maxChars);
+    }
+
+    function autoResizeProductIdea() {
+      var el = document.getElementById('productIdea');
+      if (!el) return;
+      el.style.height = 'auto';
+      var maxHeight = 280;
+      var newHeight = Math.min(el.scrollHeight, maxHeight);
+      el.style.height = newHeight + 'px';
+    }
+
+    window.addEventListener('DOMContentLoaded', function () {
+      var generateBtn = document.getElementById('generateBtn');
+      var clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      var productIdeaEl = document.getElementById('productIdea');
+      var historyToggleBtn = document.getElementById('historyToggleBtn');
+      var historyToggleFab = document.getElementById('historyToggleFab');
+      var appShell = document.querySelector('.app-shell');
+
+      if (generateBtn) {
+        generateBtn.addEventListener('click', function () {
+          generateDebate();
+        });
+      }
+
+      var retryBtn = document.getElementById('retryBtn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function () {
+          generateDebate();
+        });
+      }
+
+      var resetAppBtn = document.getElementById('resetAppBtn');
+      if (resetAppBtn) {
+        resetAppBtn.addEventListener('click', function () {
+          var confirmed = window.confirm(
+            'Reset app? This will clear all saved debates and reload the page.'
+          );
+          if (!confirmed) return;
+          try {
+            window.localStorage.removeItem('personaDebates');
+            window.location.reload();
+          } catch (err) {
+            console.error('[resetApp] Failed to clear localStorage.', { error: err });
+            window.location.reload();
+          }
+        });
+      }
+
+      if (productIdeaEl) {
+        productIdeaEl.addEventListener('input', function () {
+          updateProductIdeaCharCount();
+          autoResizeProductIdea();
+        });
+        updateProductIdeaCharCount();
+        autoResizeProductIdea();
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          var target = e.target;
+          if (target && (target.id === 'productIdea' || target.classList.contains('persona-name-input') || target.classList.contains('persona-perspective'))) {
+            e.preventDefault();
+            generateDebate();
+          }
+        }
+      });
+
+      if (clearHistoryBtn) {
+        clearHistoryBtn.addEventListener('click', function () {
+          var confirmed = window.confirm(
+            'Clear all saved persona debates from this browser?'
+          );
+          if (!confirmed) return;
+
+          try {
+            window.localStorage.removeItem('personaDebates');
+            console.log('[clearHistory] personaDebates key removed from localStorage.');
+            refreshHistory();
+            updateStatus('History cleared', 'success');
+          } catch (err) {
+            console.error('[clearHistory] Failed to clear history from localStorage.', {
+              error: err
+            });
+            updateStatus('Failed to clear history - check console', 'error');
+          }
+        });
+      }
+
+      function toggleHistoryCollapsed() {
+        if (appShell) {
+          appShell.classList.toggle('history-collapsed');
+          var isCollapsed = appShell.classList.contains('history-collapsed');
+          if (historyToggleBtn) {
+            historyToggleBtn.querySelector('.toggle-icon').textContent = isCollapsed ? '▶' : '◀';
+            historyToggleBtn.setAttribute('title', isCollapsed ? 'Show sidebar' : 'Hide sidebar');
+          }
+        }
+      }
+
+      if (historyToggleBtn) {
+        historyToggleBtn.addEventListener('click', toggleHistoryCollapsed);
+      }
+      if (historyToggleFab) {
+        historyToggleFab.addEventListener('click', toggleHistoryCollapsed);
+      }
+
+      updateStatus('Ready', 'ready');
+      refreshHistory();
+    });
+  </script>
+</body>
+</html>
